@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KnexWeb — Te Pagan por Comprar</title>
+  <style>
+    /* ── KnexWeb Glassmorphism Design System ──────────────── */
+    :root {
+      --green: #00ff00;
+      --green-dim: rgba(0, 255, 0, 0.35);
+      --green-glow: rgba(0, 255, 0, 0.18);
+      --green-subtle: rgba(0, 255, 0, 0.08);
+      --teal: #00d4aa;
+      --bg: #000000;
+      --bg-card: rgba(255, 255, 255, 0.03);
+      --border: rgba(0, 255, 0, 0.08);
+      --border-bright: rgba(0, 255, 0, 0.15);
+      --text: #f0f0f0;
+      --text-dim: rgba(240, 240, 240, 0.55);
+      --text-muted: rgba(240, 240, 240, 0.30);
+      --red: #ff3b30;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 255, 0, 0.04) 0%, transparent 50%);
+      animation: hero-glow 8s ease-in-out infinite;
+    }
+
+    @keyframes hero-glow {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: var(--green-subtle);
+      border: 1px solid var(--border-bright);
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.05;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 .knex { color: #ffffff; }
+    .hero h1 .web { color: var(--green); text-shadow: 0 0 40px var(--green-dim), 0 0 80px rgba(0, 255, 0, 0.1); }
+
+    .hero-sub {
+      font-size: clamp(18px, 3vw, 28px);
+      font-weight: 400;
+      color: var(--text-dim);
+      max-width: 650px;
+      margin-bottom: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-tagline {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--teal);
+      text-shadow: 0 0 20px rgba(0, 212, 170, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--green);
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 24px;
+      line-height: 1.15;
+    }
+
+    .lead {
+      font-size: 18px;
+      color: var(--text-dim);
+      max-width: 700px;
+      margin-bottom: 48px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-bright);
+      box-shadow: 0 0 30px rgba(0, 255, 0, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .card-emoji { font-size: 36px; margin-bottom: 16px; display: block; }
+    .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #ffffff; }
+    .card p { font-size: 14px; color: var(--text-dim); line-height: 1.55; }
+
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 48px 0;
+    }
+
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 20px 0;
+      position: relative;
+    }
+
+    .flow-step::before {
+      content: '';
+      position: absolute;
+      left: 23px;
+      top: 56px;
+      bottom: -4px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--green-dim), transparent);
+    }
+
+    .flow-step:last-child::before { display: none; }
+
+    .flow-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--green-subtle);
+      border: 1px solid var(--border-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .flow-content h4 { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
+    .flow-content p { font-size: 14px; color: var(--text-dim); }
+
+    .compare {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 32px 0;
+      font-size: 14px;
+    }
+
+    .compare th {
+      text-align: left;
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare th:first-child { width: 30%; }
+    .compare .col-old { color: var(--red); opacity: 0.7; }
+    .compare .col-knex { color: var(--green); }
+
+    .compare td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      color: var(--text-dim);
+    }
+
+    .compare .val-bad { color: rgba(255, 59, 48, 0.8); }
+    .compare .val-good { color: var(--green); font-weight: 700; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 48px 0;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--green);
+      text-shadow: 0 0 20px var(--green-dim);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .highlight {
+      background: linear-gradient(135deg, rgba(0, 255, 0, 0.04), rgba(0, 212, 170, 0.04));
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin: 48px 0;
+      text-align: center;
+    }
+
+    .highlight-emoji { font-size: 48px; margin-bottom: 16px; }
+    .highlight h3 { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+    .highlight p { font-size: 16px; color: var(--text-dim); max-width: 500px; margin: 0 auto; }
+
+    .destroy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 32px 0;
+    }
+
+    .destroy-card {
+      padding: 24px;
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .destroy-card.old { background: rgba(255, 59, 48, 0.04); border: 1px solid rgba(255, 59, 48, 0.1); }
+    .destroy-card.new { background: rgba(0, 255, 0, 0.04); border: 1px solid rgba(0, 255, 0, 0.1); }
+    .destroy-card .emoji { font-size: 32px; margin-bottom: 12px; }
+    .destroy-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .destroy-card.old h4 { color: rgba(255, 59, 48, 0.8); }
+    .destroy-card.new h4 { color: var(--green); }
+    .destroy-card p { font-size: 13px; color: var(--text-dim); }
+
+    footer {
+      text-align: center;
+      padding: 60px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    footer .logo { font-size: 20px; font-weight: 800; letter-spacing: 1px; margin-bottom: 12px; }
+    footer .logo .knex { color: #fff; }
+    footer .logo .web { color: var(--green); }
+    footer p { font-size: 13px; color: var(--text-muted); }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border-bright), transparent);
+      margin: 0 auto;
+      max-width: 400px;
+    }
+
+    @media print {
+      body { background: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .hero { min-height: auto; padding: 40px 24px; page-break-after: always; }
+      section { padding: 40px 24px; }
+      .card:hover { transform: none; }
+      @page { size: A4; margin: 0.5in; }
+    }
+
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: 1fr; }
+      .destroy-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════════════
+       HERO
+       ════════════════════════════════════════════════════════ -->
+  <div class="hero">
+    <div class="hero-badge">⚡ Extensi&oacute;n de Chrome &mdash; Funciona en Cualquier Sitio Web</div>
+    <h1><span class="knex">KNEX</span><span class="web">WEB</span></h1>
+    <p class="hero-sub">La extensi&oacute;n de Chrome con IA que paga a los consumidores el 100% de los ingresos publicitarios en KNEX. Cero comisiones para negocios. La plataforma no cobra nada.</p>
+    <p class="hero-tagline">💰 Te Pagan por Comprar</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════════════════════
+       EL PROBLEMA
+       ════════════════════════════════════════════════════════ -->
+  <section>
+    <p class="section-title">💀 El Problema</p>
+    <h2>La Publicidad Est&aacute; Rota.<br>Las Comisiones de Pago Son un Impuesto.</h2>
+    <p class="lead">Cada a&ntilde;o, m&aacute;s de $600 mil millones fluyen a trav&eacute;s de la publicidad digital y m&aacute;s de $100 mil millones se extraen en comisiones de procesamiento de pagos. Los consumidores no reciben nada. KnexWeb cambia todo.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">$0</div>
+        <div class="stat-label">Ganancias del Consumidor<br>con Publicidad Tradicional</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">2.9%</div>
+        <div class="stat-label">Comisi&oacute;n Visa/MC<br>por Cada Transacci&oacute;n</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">$0</div>
+        <div class="stat-label">Lo Que Recibes<br>por Ver Anuncios</div>
+      </div>
+    </div>
+
+    <div class="destroy-grid">
+      <div class="destroy-card old">
+        <div class="emoji">📺</div>
+        <h4>Publicidad Tradicional</h4>
+        <p>Ves un banner. Lo cierras. Google recibe el dinero. T&uacute; no recibes nada. El negocio pierde dinero en clics que no convierten.</p>
+      </div>
+      <div class="destroy-card new">
+        <div class="emoji">⚡</div>
+        <h4>Publicidad KnexWeb</h4>
+        <p>Un amigo con IA te menciona una mejor oferta. La aceptas. T&uacute; te quedas con el 100% del gasto publicitario en KNEX. El negocio hace una venta. Todos ganan.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════════════════════
+       C&Oacute;MO FUNCIONA
+       ════════════════════════════════════════════════════════ -->
+  <section>
+    <p class="section-title">🔧 C&oacute;mo Funciona</p>
+    <h2>De Navegar a Ganar<br>en 6 Pasos</h2>
+    <p class="lead">KnexWeb est&aacute; en cada sitio web. Su IA nota lo que est&aacute;s viendo y menciona mejores ofertas naturalmente &mdash; como un amigo mirando por encima de tu hombro.</p>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-icon">🛒</div>
+        <div class="flow-content">
+          <h4>1. Navegas Normalmente</h4>
+          <p>Visita cualquier tienda en l&iacute;nea &mdash; eBay, Walmart, Best Buy. KnexWeb siempre est&aacute; ah&iacute;, funcionando silenciosamente.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">🔍</div>
+        <div class="flow-content">
+          <h4>2. Detecci&oacute;n de Contexto</h4>
+          <p>KnexWeb escanea la p&aacute;gina &mdash; nombres de productos, precios, rese&ntilde;as, metadatos. Sabe lo que est&aacute;s mirando.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">🎯</div>
+        <div class="flow-content">
+          <h4>3. Emparejamiento de Ofertas</h4>
+          <p>Un negocio competidor (ej: Amazon) ha comprado cr&eacute;ditos publicitarios KNEX. Quieren ofrecerte una mejor oferta.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">🤖</div>
+        <div class="flow-content">
+          <h4>4. La IA lo Entrega Naturalmente</h4>
+          <p>"Esos aud&iacute;fonos son buenos. Amazon los tiene $12 m&aacute;s baratos con env&iacute;o al d&iacute;a siguiente." Sin banners. Sin popups. Solo una sugerencia de amigo.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">📱</div>
+        <div class="flow-content">
+          <h4>5. Escanea QR para Sincronizar</h4>
+          <p>Abre el panel de sesi&oacute;n, escanea el c&oacute;digo QR &uacute;nico con tu KNEX Wallet PWA. Tu identicon aparece. Est&aacute;s conectado.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">💎</div>
+        <div class="flow-content">
+          <h4>6. Gana KNEX o Toma el Descuento</h4>
+          <p>Si la oferta termina en compra, t&uacute; te quedas con el 100% del KNEX que el negocio gast&oacute; para llegar a ti. O t&oacute;malo como descuento equivalente. T&uacute; eliges.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════════════════════
+       PARA CONSUMIDORES
+       ════════════════════════════════════════════════════════ -->
+  <section>
+    <p class="section-title">🛒 Para Consumidores</p>
+    <h2>Literalmente Te Pagan<br>por Comprar 💰</h2>
+    <p class="lead">Cada vez que un anuncio lleva a una venta, el consumidor se queda con el 100% de los ingresos publicitarios. No la plataforma. No un intermediario. T&Uacute;.</p>
+
+    <div class="cards">
+      <div class="card">
+        <span class="card-emoji">💸</span>
+        <h3>100% de Ingresos Publicitarios</h3>
+        <p>La plataforma cobra $0. Cada KNEX que el negocio gast&oacute; para anunciarte va directamente a tu billetera.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">🏷️</span>
+        <h3>O Toma un Descuento</h3>
+        <p>&iquest;No quieres KNEX? Toma el valor de descuento equivalente aplicado directamente a tu compra. Mismo ahorro, diferente formato.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">🔒</span>
+        <h3>Privacidad Total</h3>
+        <p>Sin nombres reales. Sin rastreo. Sin perfiles. Te identifican solo con un nombre de animal tierno como "SilkyPanda." Sala p&uacute;blica, sin mensajes directos.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">🌍</span>
+        <h3>Acceso Universal</h3>
+        <p>Funciona en cualquier sitio web, cualquier computadora. Escanea un c&oacute;digo QR &uacute;nico para sincronizar tu billetera. Termina sesi&oacute;n cuando quieras.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">🤖</span>
+        <h3>IA que Ayuda, No Vende</h3>
+        <p>La IA Knex es curiosa y conversacional. Nota detalles que podr&iacute;as pasar por alto &mdash; cargos ocultos, comparaciones de precios, se&ntilde;ales de alerta. Nunca insistente.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">📱</span>
+        <h3>Tu Billetera, Tu Tel&eacute;fono</h3>
+        <p>Los fondos van a tu KNEX Wallet PWA. No se almacenan en el navegador. Escanea QR, ve tu identicon, y tus ganancias fluyen hacia ti.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════════════════════
+       PARA NEGOCIOS
+       ════════════════════════════════════════════════════════ -->
+  <section>
+    <p class="section-title">🏢 Para Negocios</p>
+    <h2>Cero Comisiones. Compradores Dispuestos.<br>Conexi&oacute;n Directa. 🚀</h2>
+    <p class="lead">Los negocios aman KnexWeb porque no hay comisiones de procesamiento de pago aceptando USDX y su gasto publicitario va directamente a consumidores motivados.</p>
+
+    <div class="cards">
+      <div class="card">
+        <span class="card-emoji">💳</span>
+        <h3>$0 en Comisiones</h3>
+        <p>Aceptar USDX en la red KNEX no cuesta nada. Sin comisiones de intercambio. Sin cuotas anuales. Sin cargos por contracargos. Cero.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">🎯</span>
+        <h3>Directo al Consumidor</h3>
+        <p>Sin intermediario Google. Sin algoritmo de Meta. Tu oferta llega directamente a consumidores que ya est&aacute;n comprando tu producto.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">✅</span>
+        <h3>Solo Compradores Dispuestos</h3>
+        <p>Los consumidores est&aacute;n incentivados a escuchar. Ganan KNEX o reciben un descuento. QUIEREN interactuar con tu oferta.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">📊</span>
+        <h3>Sin Guerras de Pujas</h3>
+        <p>Establece tu oferta en KNEX. Si es atractiva, los consumidores interact&uacute;an. Sin subastas. Sin costos inflados por clic. Simple y transparente.</p>
+      </div>
+    </div>
+
+    <table class="compare">
+      <thead>
+        <tr>
+          <th></th>
+          <th class="col-old">💀 Sistema Viejo</th>
+          <th class="col-knex">⚡ Red KNEX</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Procesamiento de Pagos</td>
+          <td class="val-bad">2.9% + $0.30 por transacci&oacute;n</td>
+          <td class="val-good">$0</td>
+        </tr>
+        <tr>
+          <td>Cuotas Anuales de Tarjeta</td>
+          <td class="val-bad">$95 &mdash; $550</td>
+          <td class="val-good">$0</td>
+        </tr>
+        <tr>
+          <td>Cargos por Contracargos</td>
+          <td class="val-bad">$15 &mdash; $100 cada uno</td>
+          <td class="val-good">$0</td>
+        </tr>
+        <tr>
+          <td>El Gasto Publicitario Va a</td>
+          <td class="val-bad">Google / Meta</td>
+          <td class="val-good">El Cliente 💰</td>
+        </tr>
+        <tr>
+          <td>Incentivo al Consumidor</td>
+          <td class="val-bad">Ninguno</td>
+          <td class="val-good">100% de Ingresos Pub.</td>
+        </tr>
+        <tr>
+          <td>Comisiones en $1M/a&ntilde;o</td>
+          <td class="val-bad">~$30,000</td>
+          <td class="val-good">$0</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════════════════════
+       DESTRUCCI&Oacute;N CREATIVA
+       ════════════════════════════════════════════════════════ -->
+  <section>
+    <p class="section-title">🔥 Destrucci&oacute;n Creativa</p>
+    <h2>Reemplazando a los Intermediarios</h2>
+    <p class="lead">KnexWeb no compite con Visa, Google o Meta. Los hace irrelevantes.</p>
+
+    <div class="destroy-grid">
+      <div class="destroy-card old">
+        <div class="emoji">💳</div>
+        <h4>Visa / Mastercard / Amex / Discover</h4>
+        <p>Extraen 2-3% en cada transacci&oacute;n. M&aacute;s de $100 mil millones al a&ntilde;o en comisiones de comerciantes que no tienen alternativa.</p>
+      </div>
+      <div class="destroy-card new">
+        <div class="emoji">⚡</div>
+        <h4>Red KNEX / USDX</h4>
+        <p>$0 en comisiones de procesamiento. Liquidaci&oacute;n instant&aacute;nea. Sin contracargos. Los negocios conservan cada d&oacute;lar que ganan.</p>
+      </div>
+      <div class="destroy-card old">
+        <div class="emoji">📺</div>
+        <h4>Google Ads / Meta Ads</h4>
+        <p>Los negocios pujan entre s&iacute;. Inflaci&oacute;n de CPC. El dinero publicitario va a las plataformas. Los consumidores no reciben nada.</p>
+      </div>
+      <div class="destroy-card new">
+        <div class="emoji">🤖</div>
+        <h4>Entrega con IA KnexWeb</h4>
+        <p>Sin pujas. Los negocios establecen ofertas. La IA las entrega naturalmente. El 100% de ingresos publicitarios va al consumidor.</p>
+      </div>
+    </div>
+
+    <div class="highlight">
+      <div class="highlight-emoji">🏦</div>
+      <h3>Los Intermediarios Son Obsoletos</h3>
+      <p>Cuando los negocios pagan cero comisiones y los consumidores ganan con cada compra, no hay raz&oacute;n para que el sistema viejo exista. Esto es destrucci&oacute;n creativa.</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════════════════════
+       SESI&Oacute;N QR
+       ════════════════════════════════════════════════════════ -->
+  <section>
+    <p class="section-title">📱 Acceso Universal</p>
+    <h2>Escanea. Sincroniza. Gana.<br>Desde Cualquier Computadora.</h2>
+    <p class="lead">KnexWeb es universal. Sin inicio de sesi&oacute;n. Sin cuenta. Escanea un c&oacute;digo QR &uacute;nico para vincular tu Billetera KNEX y empieza a ganar.</p>
+
+    <div class="cards">
+      <div class="card">
+        <span class="card-emoji">🔲</span>
+        <h3>Cada QR Es &Uacute;nico</h3>
+        <p>Generado criptogr&aacute;ficamente. Ning&uacute;n c&oacute;digo QR es igual a otro. Tokens aleatorios de 256 bits garantizan unicidad absoluta.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">🎨</span>
+        <h3>Tu Identicon Aparece</h3>
+        <p>Despu&eacute;s de escanear, tu identicon &uacute;nico de billetera reemplaza el bot&oacute;n K en el chatbox. Prueba visual de que est&aacute;s conectado.</p>
+      </div>
+      <div class="card">
+        <span class="card-emoji">🔄</span>
+        <h3>Control de Sesi&oacute;n</h3>
+        <p>Terminar sesi&oacute;n. Expirar sesi&oacute;n. Refrescar sesi&oacute;n. Genera un nuevo QR en cualquier momento. Siempre tienes el control.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════════════════════
+       FOOTER
+       ════════════════════════════════════════════════════════ -->
+  <footer>
+    <div class="logo"><span class="knex">KNEX</span><span class="web">WEB</span></div>
+    <p>⚡ Te Pagan por Comprar &mdash; El Futuro del Comercio No Tiene Intermediarios</p>
+    <p style="margin-top: 8px;">&copy; 2026 Distributed Ledger Technologies (DLT) &mdash; Skyknet.com</p>
+  </footer>
+
+</body>
+</html>
